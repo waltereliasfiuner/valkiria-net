@@ -73,7 +73,9 @@ favorito tiene que volver a buscar el equipo en la red.
 1. Abrí **Valkiria Net**. Los equipos aparecen solos (⟳ vuelve a buscar).
 2. Desplegá un equipo e ingresá el usuario y la contraseña de Windows si te los pide.
 3. Tocá ⭐ en las carpetas que uses seguido: quedan arriba, en *Favoritos*.
-4. Con **+** podés agregar a mano un equipo por nombre o IP (por ejemplo, uno de otra subred).
+4. En el menú ☰ → *Abrir carpetas con* elegís el gestor de archivos (Archivos, Dolphin,
+   Thunar, Double Commander…).
+5. Con **+** podés agregar a mano un equipo por nombre o IP (por ejemplo, uno de otra subred).
 
 Los favoritos se guardan en `~/.config/valkiria-net/config.json`.
 

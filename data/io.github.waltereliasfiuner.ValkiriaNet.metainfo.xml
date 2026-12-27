@@ -22,6 +22,9 @@
   <url type="bugtracker">https://github.com/waltereliasfiuner/valkiria-net/issues</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.2.0" date="2026-12-27">
+      <description><p>Las carpetas se abren con el gestor de archivos que elijas (menú «Abrir carpetas con»); corrige el error «No hay aplicaciones disponibles» al abrir una carpeta.</p></description>
+    </release>
     <release version="1.1.0" date="2026-12-27">
       <description><p>Diálogo «Acerca de» y licencia GPL-3.0 o posterior.</p></description>
     </release>

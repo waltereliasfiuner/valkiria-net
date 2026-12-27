@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import descubrimiento as desc  # noqa: E402
 
 APP_ID = "io.github.waltereliasfiuner.ValkiriaNet"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 REPO = "https://github.com/waltereliasfiuner/valkiria-net"
 CONFIG = Path(GLib.get_user_config_dir()) / "valkiria-net" / "config.json"
 CONFIG_VIEJA = Path(GLib.get_user_config_dir()) / "unidades-red" / "config.json"
@@ -95,6 +95,20 @@ def guardar_config(datos):
     tmp.replace(CONFIG)
 
 
+def gestores_de_archivos():
+    """Gestores de archivos instalados; el predeterminado del sistema va primero."""
+    predet = Gio.AppInfo.get_default_for_type("inode/directory", False)
+    lista = []
+    for app in Gio.AppInfo.get_all_for_type("inode/directory"):
+        cats = app.get_categories() if isinstance(app, Gio.DesktopAppInfo) else None
+        if cats and "FileManager" in cats.split(";"):
+            lista.append(app)
+    if predet and predet.get_id() not in [a.get_id() for a in lista]:
+        lista.insert(0, predet)
+    lista.sort(key=lambda a: (not (predet and a.get_id() == predet.get_id()), a.get_name().lower()))
+    return lista
+
+
 def en_hilo(funcion, al_terminar, *args):
     """Ejecuta funcion(*args) en segundo plano y al_terminar(resultado) en la interfaz."""
     def trabajo():
@@ -130,6 +144,21 @@ class Ventana(Adw.ApplicationWindow):
                                  tooltip_text="Agregar un equipo por nombre o IP")
         btn_agregar.connect("clicked", lambda *_: self.dialogo_agregar())
         menu = Gio.Menu()
+        self.gestores = gestores_de_archivos()
+        elegido = self.config.get("gestor")
+        if elegido not in [a.get_id() for a in self.gestores]:
+            elegido = self.gestores[0].get_id() if self.gestores else ""
+        accion = Gio.SimpleAction.new_stateful("gestor", GLib.VariantType.new("s"),
+                                               GLib.Variant.new_string(elegido))
+        accion.connect("change-state", self.al_elegir_gestor)
+        self.add_action(accion)
+        submenu = Gio.Menu()
+        for app in self.gestores:
+            item = Gio.MenuItem.new(app.get_name(), None)
+            item.set_action_and_target_value("win.gestor", GLib.Variant.new_string(app.get_id()))
+            submenu.append_item(item)
+        if self.gestores:
+            menu.append_submenu("Abrir carpetas con", submenu)
         menu.append("Acerca de Valkiria Net", "app.acerca")
         cabecera.pack_end(Gtk.MenuButton(icon_name="open-menu-symbolic", menu_model=menu,
                                          tooltip_text="Menú principal", primary=True))
@@ -496,6 +525,21 @@ class Ventana(Adw.ApplicationWindow):
 
     # ------------------------------------------------------------ abrir
 
+    def al_elegir_gestor(self, accion, valor):
+        accion.set_state(valor)
+        self.config["gestor"] = valor.get_string()
+        guardar_config(self.config)
+        app = self.gestor_elegido()
+        if app:
+            self.aviso(f"Las carpetas se abrirán con {app.get_name()}.")
+
+    def gestor_elegido(self):
+        elegido = self.lookup_action("gestor").get_state().get_string() if self.gestores else ""
+        for app in self.gestores:
+            if app.get_id() == elegido:
+                return app
+        return Gio.AppInfo.get_default_for_type("inode/directory", False)
+
     def abrir(self, destino, recurso):
         uri = f"smb://{destino}/{GLib.Uri.escape_string(recurso, None, False)}/"
         archivo = Gio.File.new_for_uri(uri)
@@ -508,13 +552,17 @@ class Ventana(Adw.ApplicationWindow):
                 if not e.matches(Gio.io_error_quark(), Gio.IOErrorEnum.ALREADY_MOUNTED):
                     self.aviso(f"No se pudo abrir: {e.message}")
                     return
-            Gtk.FileLauncher.new(a).launch(self, None, lanzado)
-
-        def lanzado(lanzador, resultado):
+            app = self.gestor_elegido()
+            if not app:
+                self.aviso("No hay ningún gestor de archivos instalado.")
+                return
+            # Si el gestor no entiende smb://, GIO le pasa la ruta local de la
+            # carpeta montada (/run/user/…/gvfs/…).
+            contexto = self.get_display().get_app_launch_context()
             try:
-                lanzador.launch_finish(resultado)
+                app.launch([a], contexto)
             except GLib.Error as e:
-                self.aviso(f"No se pudo abrir el gestor de archivos: {e.message}")
+                self.aviso(f"No se pudo abrir {app.get_name()}: {e.message}")
 
         archivo.mount_enclosing_volume(Gio.MountMountFlags.NONE, op, None, montado)
 
