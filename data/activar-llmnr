@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Lic. Walter R. Elias
 # Activa LLMNR en systemd-resolved para encontrar equipos Windows por su nombre.
 # Lo ejecuta Valkiria Net como administrador a través de polkit (pkexec).
 set -e

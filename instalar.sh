@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Lic. Walter R. Elias
 # Instala Valkiria Net para el usuario actual, sin empaquetar.
 # Alternativa recomendada: el paquete .deb de la página de releases.
 # Solo pide permisos de administrador para activar LLMNR, si hace falta.

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<component type="desktop-application">
+  <id>io.github.waltereliasfiuner.ValkiriaNet</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Valkiria Net</name>
+  <summary>Explorador de carpetas compartidas de la red local</summary>
+  <developer id="io.github.waltereliasfiuner">
+    <name>Lic. Walter R. Elias</name>
+  </developer>
+  <description>
+    <p>Valkiria Net encuentra los equipos con carpetas compartidas (SMB) de la red local sin
+    depender de NetBIOS ni de WS-Discovery, por lo que también ve a los equipos con Windows 11.</p>
+    <p>Lista las carpetas de cada equipo, las abre en el gestor de archivos y guarda favoritos que
+    funcionan aunque cambie la IP del equipo.</p>
+    <p>Desarrollado con el apoyo de la Fundación Observar para la Ciencia y la Comunidad y de
+    Oro Verde Digital SRL.</p>
+  </description>
+  <launchable type="desktop-id">io.github.waltereliasfiuner.ValkiriaNet.desktop</launchable>
+  <url type="homepage">https://github.com/waltereliasfiuner/valkiria-net</url>
+  <url type="bugtracker">https://github.com/waltereliasfiuner/valkiria-net/issues</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.1.0" date="2026-12-27">
+      <description><p>Diálogo «Acerca de» y licencia GPL-3.0 o posterior.</p></description>
+    </release>
+    <release version="1.0.0" date="2026-12-27">
+      <description><p>Primera versión.</p></description>
+    </release>
+  </releases>
+</component>

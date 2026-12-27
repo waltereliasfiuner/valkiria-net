@@ -1,9 +1,12 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Lic. Walter R. Elias
 # Genera dist/valkiria-net_<versión>_all.deb
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VERSION="$(cat VERSION)"
+VERSION="$(sed -n 's/^VERSION = "\(.*\)"$/\1/p' valkiria_net.py)"
+[ -n "$VERSION" ] || { echo "No encuentro VERSION en valkiria_net.py" >&2; exit 1; }
 APP_ID="io.github.waltereliasfiuner.ValkiriaNet"
 MANTENEDOR="Walter R. Elias <waltereliasfiuner@users.noreply.github.com>"
 RAIZ="$(mktemp -d)"
@@ -13,6 +16,7 @@ install -Dm644 valkiria_net.py      "$RAIZ/usr/share/valkiria-net/valkiria_net.p
 install -Dm644 descubrimiento.py    "$RAIZ/usr/share/valkiria-net/descubrimiento.py"
 install -Dm755 data/activar-llmnr   "$RAIZ/usr/lib/valkiria-net/activar-llmnr"
 install -Dm644 "data/$APP_ID.policy" "$RAIZ/usr/share/polkit-1/actions/$APP_ID.policy"
+install -Dm644 "data/$APP_ID.metainfo.xml" "$RAIZ/usr/share/metainfo/$APP_ID.metainfo.xml"
 install -Dm644 "data/$APP_ID.svg"   "$RAIZ/usr/share/icons/hicolor/scalable/apps/$APP_ID.svg"
 for t in 48 128 256; do
     mkdir -p "$RAIZ/usr/share/icons/hicolor/${t}x${t}/apps"
@@ -36,11 +40,26 @@ install -Dm644 README.md "$DOC/README.md"
 cat > "$DOC/copyright" <<EOF
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: valkiria-net
+Upstream-Contact: Lic. Walter R. Elias
 Source: https://github.com/waltereliasfiuner/valkiria-net
 
 Files: *
-Copyright: 2026 Walter R. Elias
-License: see https://github.com/waltereliasfiuner/valkiria-net
+Copyright: 2026 Lic. Walter R. Elias
+License: GPL-3+
+
+License: GPL-3+
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation, either version 3 of the License, or
+ (at your option) any later version.
+ .
+ This program is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+ .
+ On Debian systems, the complete text of the GNU General Public
+ License version 3 can be found in "/usr/share/common-licenses/GPL-3".
 EOF
 chmod 644 "$DOC/copyright"
 printf 'valkiria-net (%s) stable; urgency=medium\n\n  * Versión %s.\n\n -- %s  %s\n' \

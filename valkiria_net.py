@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Lic. Walter R. Elias
 """Valkiria Net: explora la red, abre carpetas compartidas y guarda favoritos."""
 
 import json
@@ -18,6 +20,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import descubrimiento as desc  # noqa: E402
 
 APP_ID = "io.github.waltereliasfiuner.ValkiriaNet"
+VERSION = "1.1.0"
+REPO = "https://github.com/waltereliasfiuner/valkiria-net"
 CONFIG = Path(GLib.get_user_config_dir()) / "valkiria-net" / "config.json"
 CONFIG_VIEJA = Path(GLib.get_user_config_dir()) / "unidades-red" / "config.json"
 AYUDANTE_LLMNR = "/usr/lib/valkiria-net/activar-llmnr"  # instalado por el paquete .deb
@@ -125,6 +129,10 @@ class Ventana(Adw.ApplicationWindow):
         btn_agregar = Gtk.Button(icon_name="list-add-symbolic",
                                  tooltip_text="Agregar un equipo por nombre o IP")
         btn_agregar.connect("clicked", lambda *_: self.dialogo_agregar())
+        menu = Gio.Menu()
+        menu.append("Acerca de Valkiria Net", "app.acerca")
+        cabecera.pack_end(Gtk.MenuButton(icon_name="open-menu-symbolic", menu_model=menu,
+                                         tooltip_text="Menú principal", primary=True))
         cabecera.pack_end(btn_agregar)
         vista.add_top_bar(cabecera)
 
@@ -517,18 +525,47 @@ class App(Adw.Application):
 
     def do_startup(self):
         Adw.Application.do_startup(self)
+        accion = Gio.SimpleAction.new("acerca", None)
+        accion.connect("activate", lambda *_: self.acerca())
+        self.add_action(accion)
         Gtk.Window.set_default_icon_name(APP_ID)
-        # Color de acento: violeta de la Fundación Observar.
-        css = Gtk.CssProvider()
-        css.load_from_string("""
-            :root { --accent-bg-color: #7a0a70; --accent-fg-color: #ffffff; --accent-color: #6d0864; }
-            @media (prefers-color-scheme: dark) { :root { --accent-color: #e09ad8; } }
-            @define-color accent_bg_color #7a0a70;
-            @define-color accent_fg_color #ffffff;
-        """)
+        # Color de acento: violeta de la Fundación Observar (más claro en modo oscuro).
         from gi.repository import Gdk
+        self.css = Gtk.CssProvider()
         Gtk.StyleContext.add_provider_for_display(
-            Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+            Gdk.Display.get_default(), self.css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        estilo = Adw.StyleManager.get_default()
+        estilo.connect("notify::dark", lambda *_: self.aplicar_acento())
+        self.aplicar_acento()
+
+    def aplicar_acento(self):
+        texto = "#e09ad8" if Adw.StyleManager.get_default().get_dark() else "#6d0864"
+        self.css.load_from_string(
+            ":root { --accent-bg-color: #7a0a70; --accent-fg-color: #ffffff; "
+            f"--accent-color: {texto}; }}\n"
+            "@define-color accent_bg_color #7a0a70;\n"
+            "@define-color accent_fg_color #ffffff;\n"
+            f"@define-color accent_color {texto};\n")
+
+    def acerca(self):
+        dlg = Adw.AboutDialog(
+            application_name="Valkiria Net",
+            application_icon=APP_ID,
+            version=VERSION,
+            comments="Encuentra las carpetas compartidas de la red local, las abre con un clic "
+                     "y guarda favoritos que funcionan aunque cambie la IP de los equipos.",
+            developer_name="Lic. Walter R. Elias",
+            developers=["Lic. Walter R. Elias"],
+            copyright="© 2026 Lic. Walter R. Elias",
+            license_type=Gtk.License.GPL_3_0,
+            website=REPO,
+            issue_url=REPO + "/issues",
+        )
+        dlg.add_credit_section("Organizaciones", [
+            "Fundación Observar para la Ciencia y la Comunidad https://www.observar.org.ar",
+            "Oro Verde Digital SRL",
+        ])
+        dlg.present(self.props.active_window)
 
     def do_activate(self):
         ventana = self.props.active_window or Ventana(self)

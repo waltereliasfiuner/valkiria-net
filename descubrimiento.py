@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Lic. Walter R. Elias
 """Descubrimiento de equipos con carpetas compartidas (SMB) en la red local.
 
 No depende de que Windows se anuncie en la red: escanea las subredes locales

@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Lic. Walter R. Elias
 # Desinstala Valkiria Net. Conserva los favoritos salvo que se use --todo.
 # La configuración de LLMNR del sistema no se toca (puede servir a otras aplicaciones);
 # para quitarla: sudo rm /etc/systemd/resolved.conf.d/llmnr.conf && sudo systemctl restart systemd-resolved

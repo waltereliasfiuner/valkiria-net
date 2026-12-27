@@ -100,4 +100,14 @@ La configuración de LLMNR no se quita, porque puede servir a otras aplicaciones
 ./empaquetar.sh     # crea dist/valkiria-net_<VERSION>_all.deb
 ```
 
-La versión se toma del archivo `VERSION`.
+La versión se toma de la constante `VERSION` en `valkiria_net.py`.
+
+## Autoría y licencia
+
+Desarrollado por **Lic. Walter R. Elias**, con el apoyo de la
+[Fundación Observar para la Ciencia y la Comunidad](https://www.observar.org.ar) y de
+Oro Verde Digital SRL.
+
+Valkiria Net es software libre: podés usarlo, estudiarlo, modificarlo y redistribuirlo
+según los términos de la [Licencia Pública General de GNU](LICENSE), versión 3 o
+(a tu elección) cualquier versión posterior.
