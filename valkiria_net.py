@@ -3,6 +3,7 @@
 
 import json
 import os
+import subprocess
 import sys
 import threading
 from pathlib import Path
@@ -19,6 +20,55 @@ import descubrimiento as desc  # noqa: E402
 APP_ID = "io.github.waltereliasfiuner.ValkiriaNet"
 CONFIG = Path(GLib.get_user_config_dir()) / "valkiria-net" / "config.json"
 CONFIG_VIEJA = Path(GLib.get_user_config_dir()) / "unidades-red" / "config.json"
+AYUDANTE_LLMNR = "/usr/lib/valkiria-net/activar-llmnr"  # instalado por el paquete .deb
+CONF_LLMNR = "/etc/systemd/resolved.conf.d/llmnr.conf"
+
+MOTIVO_LLMNR = (
+    "LLMNR es el método que usa Windows para que los equipos se encuentren "
+    "<b>por su nombre</b> en la red local (por ejemplo «Valkiria»). Con LLMNR activo, "
+    "tus favoritos siguen funcionando aunque cambie la IP del otro equipo.\n\n"
+    "Para activarlo hay que crear el archivo <tt>" + CONF_LLMNR + "</tt> y reiniciar "
+    "el servicio de resolución de nombres (systemd-resolved). Como esos cambios afectan "
+    "a todo el sistema, <b>a continuación se te va a pedir tu contraseña de "
+    "administrador</b>. No se modifica nada más."
+)
+
+
+def spinner(**kw):
+    """Adw.Spinner (libadwaita ≥ 1.6) o Gtk.Spinner en versiones anteriores."""
+    if hasattr(Adw, "Spinner"):
+        return Adw.Spinner(**kw)
+    return Gtk.Spinner(spinning=True, **kw)
+
+
+def llmnr_activo():
+    """True si systemd-resolved tiene LLMNR activado globalmente (o no se puede saber)."""
+    try:
+        salida = subprocess.run(["resolvectl", "status"], capture_output=True, text=True,
+                                timeout=5, env={**os.environ, "LC_ALL": "C"}).stdout
+    except Exception:
+        return True
+    for linea in salida.splitlines():
+        if "Protocols:" in linea:  # la primera es la sección Global
+            return "+LLMNR" in linea
+    return True
+
+
+def activar_llmnr():
+    """Activa LLMNR pidiendo permisos con polkit. Devuelve (ok, mensaje)."""
+    if os.path.exists(AYUDANTE_LLMNR):
+        cmd = ["pkexec", AYUDANTE_LLMNR]
+    else:
+        cmd = ["pkexec", "/bin/sh", "-c",
+               "mkdir -p /etc/systemd/resolved.conf.d && "
+               f"printf '[Resolve]\\nLLMNR=yes\\n' > {CONF_LLMNR} && "
+               "systemctl restart systemd-resolved"]
+    p = subprocess.run(cmd, capture_output=True, text=True)
+    if p.returncode == 0:
+        return True, ""
+    if p.returncode in (126, 127):
+        return False, "Se canceló el pedido de contraseña."
+    return False, (p.stderr or p.stdout).strip() or f"error {p.returncode}"
 
 
 # ---------------------------------------------------------------- configuración
@@ -85,12 +135,16 @@ class Ventana(Adw.ApplicationWindow):
         self.grupo_eq = Adw.PreferencesGroup(
             title="Equipos en la red",
             description="Desplegá un equipo para ver sus carpetas compartidas.")
-        self.spinner = Adw.Spinner(visible=False)
+        self.spinner = spinner(visible=False)
         self.grupo_eq.set_header_suffix(self.spinner)
         pagina.add(self.grupo_fav)
         pagina.add(self.grupo_eq)
 
         self.toasts.set_child(pagina)
+        self.banner = Adw.Banner(title="La búsqueda de equipos por nombre (LLMNR) está desactivada",
+                                 button_label="Activar…", revealed=False)
+        self.banner.connect("button-clicked", lambda *_: self.dialogo_llmnr())
+        vista.add_top_bar(self.banner)
         vista.set_content(self.toasts)
         self.set_content(vista)
 
@@ -100,8 +154,30 @@ class Ventana(Adw.ApplicationWindow):
         for e in self.config["equipos"]:
             self.agregar_equipo(e.get("nombre"), e.get("ip"))
         self.buscar()
+        en_hilo(llmnr_activo, lambda activo: self.banner.set_revealed(not activo))
 
     # ------------------------------------------------------------ utilidades
+
+    def dialogo_llmnr(self):
+        dlg = Adw.AlertDialog(heading="Activar LLMNR", body=MOTIVO_LLMNR, body_use_markup=True)
+        dlg.add_response("cancelar", "Ahora no")
+        dlg.add_response("activar", "Activar LLMNR")
+        dlg.set_response_appearance("activar", Adw.ResponseAppearance.SUGGESTED)
+        dlg.set_default_response("activar")
+
+        def listo(res):
+            ok, msj = res if not isinstance(res, Exception) else (False, str(res))
+            if ok:
+                self.banner.set_revealed(False)
+                self.aviso("LLMNR activado: los equipos ahora se encuentran por nombre.")
+            else:
+                self.aviso(f"No se activó LLMNR. {msj}")
+
+        def respuesta(_d, r):
+            if r == "activar":
+                en_hilo(activar_llmnr, listo)
+        dlg.connect("response", respuesta)
+        dlg.present(self)
 
     def aviso(self, texto):
         self.toasts.add_toast(Adw.Toast(title=texto, timeout=4))
@@ -198,7 +274,7 @@ class Ventana(Adw.ApplicationWindow):
         eq = self.equipos[k]
         fila = self.filas_equipo[k]
         cargando = Adw.ActionRow(title="Conectando…")
-        cargando.add_suffix(Adw.Spinner())
+        cargando.add_suffix(spinner())
         self.poner_hijos(fila, [cargando])
 
         raiz = Gio.File.new_for_uri(f"smb://{self.destino(eq)}/")
@@ -438,6 +514,21 @@ class Ventana(Adw.ApplicationWindow):
 class App(Adw.Application):
     def __init__(self):
         super().__init__(application_id=APP_ID, flags=Gio.ApplicationFlags.DEFAULT_FLAGS)
+
+    def do_startup(self):
+        Adw.Application.do_startup(self)
+        Gtk.Window.set_default_icon_name(APP_ID)
+        # Color de acento: violeta de la Fundación Observar.
+        css = Gtk.CssProvider()
+        css.load_from_string("""
+            :root { --accent-bg-color: #7a0a70; --accent-fg-color: #ffffff; --accent-color: #6d0864; }
+            @media (prefers-color-scheme: dark) { :root { --accent-color: #e09ad8; } }
+            @define-color accent_bg_color #7a0a70;
+            @define-color accent_fg_color #ffffff;
+        """)
+        from gi.repository import Gdk
+        Gtk.StyleContext.add_provider_for_display(
+            Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
     def do_activate(self):
         ventana = self.props.active_window or Ventana(self)

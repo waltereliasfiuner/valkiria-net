@@ -1,3 +1,5 @@
+<p align="center"><img src="data/io.github.waltereliasfiuner.ValkiriaNet.svg" width="128" alt="Logo de Valkiria Net"></p>
+
 # Valkiria Net
 
 Aplicación gráfica para Linux (GTK4 / libadwaita) que encuentra las carpetas compartidas
@@ -30,24 +32,41 @@ sudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 smbclient gvfs-backends
 
 ## Instalación
 
+### Paquete .deb (recomendado)
+
+Descargá `valkiria-net_<versión>_all.deb` desde la
+[página de releases](https://github.com/waltereliasfiuner/valkiria-net/releases/latest) e instalalo
+con doble clic, o desde la terminal:
+
+```bash
+sudo apt install ./valkiria-net_1.0.0_all.deb
+```
+
+`apt` instala solo las dependencias que falten.
+
+### Desde el código, sin empaquetar
+
 ```bash
 git clone https://github.com/waltereliasfiuner/valkiria-net.git
 cd valkiria-net
 ./instalar.sh
 ```
 
-El instalador copia la aplicación en `~/.local/share/valkiria-net` y la agrega al menú
-de aplicaciones como **Valkiria Net**.
+Copia la aplicación en `~/.local/share/valkiria-net` y la agrega al menú del usuario.
 
-Si **LLMNR** no está activo en el sistema, el instalador explica para qué sirve y pide
-la contraseña de administrador en una ventana (polkit) para:
+### LLMNR
+
+LLMNR es el método que usa Windows para que los equipos se encuentren por su nombre en
+la red local. Si está desactivado en el sistema, Valkiria Net lo avisa con una barra en la
+parte superior de la ventana (y `instalar.sh` lo ofrece durante la instalación). En los dos
+casos se explica para qué sirve y se pide la contraseña de administrador en una ventana
+(polkit) para:
 
 1. crear `/etc/systemd/resolved.conf.d/llmnr.conf` con `LLMNR=yes`;
 2. reiniciar `systemd-resolved`.
 
-LLMNR es el método que usa Windows para que los equipos se encuentren por su nombre en
-la red local. Podés rechazarlo: la aplicación igual funciona, pero entonces cada vez que
-abre un favorito tiene que volver a buscar el equipo en la red.
+Podés rechazarlo: la aplicación igual funciona, pero entonces cada vez que abre un
+favorito tiene que volver a buscar el equipo en la red.
 
 ## Uso
 
@@ -60,9 +79,25 @@ Los favoritos se guardan en `~/.config/valkiria-net/config.json`.
 
 ## Desinstalación
 
+Si la instalaste con el paquete:
+
+```bash
+sudo apt remove valkiria-net
+```
+
+Si usaste `instalar.sh`:
+
 ```bash
 ~/.local/share/valkiria-net/desinstalar.sh          # conserva los favoritos
 ~/.local/share/valkiria-net/desinstalar.sh --todo   # borra también los favoritos
 ```
 
 La configuración de LLMNR no se quita, porque puede servir a otras aplicaciones.
+
+## Generar el paquete
+
+```bash
+./empaquetar.sh     # crea dist/valkiria-net_<VERSION>_all.deb
+```
+
+La versión se toma del archivo `VERSION`.

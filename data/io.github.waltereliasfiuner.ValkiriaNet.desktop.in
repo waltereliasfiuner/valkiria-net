@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Valkiria Net
+Comment=Explorar carpetas compartidas de la red y guardar favoritos
+Exec=@EXEC@
+Icon=io.github.waltereliasfiuner.ValkiriaNet
+Terminal=false
+Categories=Network;FileTransfer;GTK;
+Keywords=smb;samba;windows;red;compartido;unidades;
+StartupWMClass=io.github.waltereliasfiuner.ValkiriaNet

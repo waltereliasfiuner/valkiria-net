@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>Valkiria Net</vendor>
+  <vendor_url>https://github.com/waltereliasfiuner/valkiria-net</vendor_url>
+  <icon_name>io.github.waltereliasfiuner.ValkiriaNet</icon_name>
+  <action id="io.github.waltereliasfiuner.ValkiriaNet.activar-llmnr">
+    <description>Enable LLMNR name resolution</description>
+    <description xml:lang="es">Activar la resolución de nombres LLMNR</description>
+    <message>Valkiria Net needs to enable LLMNR (create /etc/systemd/resolved.conf.d/llmnr.conf and restart systemd-resolved) so it can find Windows computers on the local network by name.</message>
+    <message xml:lang="es">Valkiria Net necesita activar LLMNR (crear /etc/systemd/resolved.conf.d/llmnr.conf y reiniciar systemd-resolved) para encontrar por su nombre los equipos Windows de la red local, aunque cambie su IP.</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/valkiria-net/activar-llmnr</annotate>
+  </action>
+</policyconfig>

@@ -5,6 +5,7 @@
 set -euo pipefail
 rm -rf "$HOME/.local/share/valkiria-net"
 rm -f "$HOME/.local/share/applications/io.github.waltereliasfiuner.ValkiriaNet.desktop"
+rm -f "$HOME/.local/share/icons/hicolor/scalable/apps/io.github.waltereliasfiuner.ValkiriaNet.svg"
 update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
 if [ "${1:-}" = "--todo" ]; then
     rm -rf "${XDG_CONFIG_HOME:-$HOME/.config}/valkiria-net"

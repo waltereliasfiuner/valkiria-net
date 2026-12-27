@@ -1,5 +1,6 @@
 #!/bin/bash
-# Instala Valkiria Net para el usuario actual.
+# Instala Valkiria Net para el usuario actual, sin empaquetar.
+# Alternativa recomendada: el paquete .deb de la página de releases.
 # Solo pide permisos de administrador para activar LLMNR, si hace falta.
 set -euo pipefail
 
@@ -42,18 +43,11 @@ cp "$ORIGEN/valkiria_net.py" "$ORIGEN/descubrimiento.py" "$DESTINO/"
 cp "$ORIGEN/desinstalar.sh" "$DESTINO/"
 chmod +x "$DESTINO/valkiria_net.py" "$DESTINO/desinstalar.sh"
 
-cat > "$APLICACIONES/$APP_ID.desktop" <<EOF
-[Desktop Entry]
-Type=Application
-Name=Valkiria Net
-Comment=Explorar carpetas compartidas de la red y guardar favoritos
-Exec=python3 $DESTINO/valkiria_net.py
-Icon=folder-remote
-Terminal=false
-Categories=Network;FileTransfer;GTK;
-Keywords=smb;samba;windows;red;compartido;unidades;
-StartupWMClass=$APP_ID
-EOF
+ICONOS="$HOME/.local/share/icons/hicolor/scalable/apps"
+mkdir -p "$ICONOS"
+cp "$ORIGEN/data/$APP_ID.svg" "$ICONOS/"
+sed "s|@EXEC@|python3 $DESTINO/valkiria_net.py|" "$ORIGEN/data/$APP_ID.desktop.in" > "$APLICACIONES/$APP_ID.desktop"
+gtk-update-icon-cache -q -t "$HOME/.local/share/icons/hicolor" 2>/dev/null || true
 update-desktop-database "$APLICACIONES" 2>/dev/null || true
 
 # ---------------------------------------------------------------- LLMNR

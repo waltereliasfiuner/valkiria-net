@@ -1,0 +1,7 @@
+#!/bin/sh
+# Activa LLMNR en systemd-resolved para encontrar equipos Windows por su nombre.
+# Lo ejecuta Valkiria Net como administrador a través de polkit (pkexec).
+set -e
+mkdir -p /etc/systemd/resolved.conf.d
+printf '[Resolve]\nLLMNR=yes\n' > /etc/systemd/resolved.conf.d/llmnr.conf
+systemctl restart systemd-resolved
